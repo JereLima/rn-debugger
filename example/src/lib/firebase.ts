@@ -15,11 +15,10 @@
  * firebase-js-sdk, que exige initializeApp() com a config de um *web app* do
  * seu projeto (veja FIREBASE.md).
  *
- * Use SEMPRE `fs.*` (fs.addDoc, fs.onSnapshot, ...) — nunca importe direto de
- * `@react-native-firebase/firestore` nas telas. `fs` é uma fachada MUTÁVEL:
- * os exports do módulo RNFB v27 são getters sem setter, então o
- * `debugFirestore()` do rn-debugger não consegue substituir as funções lá —
- * neste objeto plain o monkey-patch funciona e as ops aparecem no debugger.
+ * Aqui as telas usam `fs.*` como ponto único de import do Firestore.
+ * O `debugFirestore()` do rn-debugger patcheia os prototypes das referências,
+ * então imports diretos de `@react-native-firebase/firestore` nas telas
+ * também são capturados — a fachada é conveniência, não requisito.
  */
 import { getApp } from '@react-native-firebase/app';
 import * as RNFBFirestore from '@react-native-firebase/firestore';

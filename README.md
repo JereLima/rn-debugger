@@ -94,10 +94,11 @@ debugAsyncStorage(AsyncStorage)
 debugMMKV(instance, name?)
 
 // Firestore — read/write/delete counters + op feed in the desktop app (experimental).
-// Pass a MUTABLE facade, not the module itself: Firebase v27 exports are read-only
-// getters, so the SDK patches the facade instead.
+// Works with direct imports — no facade/refactor needed: the SDK patches the
+// reference prototypes (the modular API delegates to them), which also works
+// when the module exports are read-only getters (Firebase v27).
 import * as RNFBFirestore from "@react-native-firebase/firestore";
-debugFirestore({ ...RNFBFirestore }, null)
+debugFirestore(RNFBFirestore)
 // Bonus: the desktop can run add/set/update/delete on the connected device (fs.run).
 ```
 
@@ -222,10 +223,11 @@ debugAsyncStorage(AsyncStorage)
 debugMMKV(instance, name?)
 
 // Firestore — contadores de leitura/escrita/deleção + feed de ops no app desktop (experimental).
-// Passe uma FACHADA MUTÁVEL, não o módulo direto: os exports do Firebase v27 são
-// getters somente-leitura, então o SDK instrumenta a fachada.
+// Funciona com os imports diretos do seu app — sem fachada nem refactor: o SDK
+// patcheia os prototypes das referências (a API modular delega pra eles), o que
+// também funciona quando os exports do módulo são somente-leitura (Firebase v27).
 import * as RNFBFirestore from "@react-native-firebase/firestore";
-debugFirestore({ ...RNFBFirestore }, null)
+debugFirestore(RNFBFirestore)
 // Bônus: o desktop pode executar add/set/update/delete no device conectado (fs.run).
 ```
 

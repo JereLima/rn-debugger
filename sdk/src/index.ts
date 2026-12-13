@@ -11,4 +11,4 @@ export const debugRedux = (store: any, name?: string) => dr(sendRaw, store, name
 export const debugZustand = (store: any, name?: string) => dz(sendRaw, store, name);
 export function debugAsyncStorage(AsyncStorage: unknown) { debugAsyncStorageInternal(AsyncStorage); }
 export function debugMMKV(instance: unknown, name = "mmkv") { debugMMKVInternal(instance, name); }
-export function debugFirestore(api: unknown, db: unknown, options?: { log?: boolean }) { debugFirestoreInternal(api, db, options); }
+export function debugFirestore(api: unknown, db?: unknown, options?: { log?: boolean }) { debugFirestoreInternal(api, db, options); }

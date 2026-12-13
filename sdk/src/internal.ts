@@ -44,16 +44,30 @@ export function debugMMKVInternal(instance: any, name = "mmkv") {
   } catch { /* nunca quebrar o app do usuário */ }
 }
 
-export function debugFirestoreInternal(api: any, db: any, options: any = {}) {
-  if (!connector || !api) return;
+/** debugFirestore() chamado antes de addDebug() fica enfileirado e é aplicado
+ *  assim que o connector nasce — a ordem das chamadas não pode ser um tiro no pé silencioso. */
+const pendingFirestore: Array<{ api: any; db: any; options: any }> = [];
+
+function applyDebugFirestore(api: any, db: any, options: any) {
   try {
     const sendToDesktop = (m: object) => { try { connector?.send(m); } catch { /* ignore */ } };
-    // patchFirestore é idempotente por módulo (api.__dbFirestore).
+    // patchFirestore é idempotente por função (__dbPatched) nas camadas api/prototype.
     patchFirestore(sendToDesktop, api, db, options);
     // Comandos fs.run: o desktop executa writes pelo device (o resultado
     // volta ao feed via as funções instrumentadas acima).
-    registerFsRun(api, sendToDesktop);
+    registerFsRun(api, db, sendToDesktop);
   } catch { /* nunca quebrar o app do usuário */ }
+}
+
+export function debugFirestoreInternal(api: any, db: any, options: any = {}) {
+  if (!api) return;
+  if (!connector) { pendingFirestore.push({ api, db, options }); return; }
+  applyDebugFirestore(api, db, options);
+}
+
+function flushPendingFirestore() {
+  const pending = pendingFirestore.splice(0, pendingFirestore.length);
+  for (const p of pending) applyDebugFirestore(p.api, p.db, p.options);
 }
 
 // Comandos desktop→device (chegam pelo dispatch central do Connector):
@@ -107,6 +121,7 @@ export function addDebugInternal(
     (status) => { if (status === "connected") sendHello(); },
   );
   connector.start(buildCandidates(options.host, extras.devHost));
+  flushPendingFirestore(); // debugFirestore() que chegou antes do addDebug()
 
   if (options.reactDevTools) {
     try { enableReactDevToolsViaSdk(connector); } catch { /* nunca quebrar o app do usuário */ }

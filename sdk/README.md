@@ -2,7 +2,7 @@
 
 Zero-config debugger for React Native and Expo apps. Desktop app (**RN Debugger**, macOS/Windows/Linux) + this SDK.
 
-Console · Network · State (Zustand/Redux) · Storage (AsyncStorage/MMKV) · React DevTools — in one place.
+Console · Network · State (Zustand/Redux) · Storage (AsyncStorage/MMKV) · Firestore · React DevTools — in one place.
 
 ## Install
 
@@ -37,10 +37,11 @@ debugAsyncStorage(AsyncStorage)
 debugMMKV(instance, name?)
 
 // Firestore — counters + op feed in the desktop app (experimental).
-// Pass a MUTABLE facade, not the module itself: Firebase v27 exports are read-only
-// getters, so the SDK patches the facade instead.
+// Works with direct imports — no facade/refactor needed: the SDK patches the
+// reference prototypes (the modular API delegates to them), which also works
+// when the module exports are read-only getters (Firebase v27).
 import * as RNFBFirestore from "@react-native-firebase/firestore";
-debugFirestore({ ...RNFBFirestore }, null)
+debugFirestore(RNFBFirestore)
 // The desktop can also run add/set/update/delete on the connected device (fs.run).
 ```
 
